@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>财务经营分析报表 V1.0</title>
+<style>
+:root{--blue:#2878f0;--ink:#202938;--muted:#788596;--line:#e7ebf1;--bg:#f4f6f9;--green:#159b62;--red:#e34b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
+header{height:54px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
+h1{font-size:16px;margin:0;font-weight:650}.sub{color:var(--muted);font-size:11px;margin-left:12px}
+main{padding:16px;max-width:1800px;margin:auto}.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.section-title{font-weight:650;margin:0 0 12px;font-size:13px;display:flex;align-items:center;gap:7px}.section-title:before{content:"";width:3px;height:14px;background:var(--blue);border-radius:3px}
+.filters{display:grid;grid-template-columns:repeat(6,minmax(130px,1fr));gap:10px 12px}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}
+input,select{height:31px;width:100%;border:1px solid #dce2ea;border-radius:5px;padding:0 8px;background:#fff;color:#344054;font-size:12px}
+.datebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.datebar input{width:145px}.check{display:flex;align-items:center;gap:5px;color:#586575}.check input{width:auto;height:auto}
+.actions{display:flex;gap:8px;align-items:center;margin-top:13px}.btn{border:1px solid #dce2ea;background:white;border-radius:5px;padding:6px 12px;color:#344054;cursor:pointer;font-size:12px}.btn.primary{background:var(--blue);border-color:var(--blue);color:white}.right{margin-left:auto;color:var(--muted);font-size:11px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#fff;padding:7px 13px;border-radius:5px;cursor:pointer;color:#536174}.tab.active{background:#eaf2ff;border-color:#9bc2ff;color:#1769d2;font-weight:600}
+.hint{font-size:11px;color:var(--muted);margin-top:9px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(140px,1fr));gap:9px;margin:12px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:7px;padding:11px 12px;min-height:79px}.kpi .name{font-size:11px;color:var(--muted)}.kpi .value{font-size:19px;font-weight:650;margin-top:3px;letter-spacing:-.3px}.kpi .note{font-size:10px;color:var(--muted);margin-top:2px}
+.table-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:1120px;white-space:nowrap}th,td{padding:9px 10px;border-bottom:1px solid #edf0f4;text-align:right;font-size:11px}th{background:#f7f9fc;color:#647184;font-weight:600;position:sticky;top:0}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1}th:first-child{background:#f7f9fc;z-index:2}tr:hover td{background:#f8fbff}td:first-child{font-weight:600}.link{color:var(--blue);cursor:pointer}.positive{color:var(--green)}.negative{color:var(--red)}
+.footer{color:var(--muted);font-size:11px;display:flex;justify-content:space-between;padding-top:10px}
+.drill{display:none;background:#f7faff;padding:12px;border-bottom:1px solid var(--line);text-align:left}.drill.show{display:table-row}.drillbox{white-space:normal;color:#5e6d80;line-height:1.8}
+.pill{display:inline-block;padding:2px 7px;border-radius:10px;background:#f0f4f9;color:#647184;font-size:10px;margin-left:5px}
+@media(max-width:1050px){.filters{grid-template-columns:repeat(3,minmax(130px,1fr))}.kpis{grid-template-columns:repeat(3,minmax(130px,1fr))}}
+@media(max-width:620px){main{padding:9px}.filters{grid-template-columns:repeat(2,minmax(120px,1fr))}.kpis{grid-template-columns:repeat(2,minmax(120px,1fr))}.sub{display:none}}
+</style>
+<style id="make-theme">
+:root{--blue:#173f2f;--ink:#17211b;--muted:#6b7670;--line:#e1e7e3;--bg:#f4f6f4;--green:#287a52;--red:#cf624a}
+body{background:var(--bg);font:12px/1.55 "DM Sans","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
+header{height:72px;padding:0 28px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 5px rgba(20,48,34,.035)}
+header h1{font-size:20px;letter-spacing:-.3px;font-weight:700}header .sub{color:#829089;font-size:10px;font-weight:400;margin-left:10px}header .btn{color:#fff;background:#173f2f;border-color:#173f2f;padding:8px 15px;font-weight:600;box-shadow:0 2px 5px rgba(23,63,47,.14)}
+main{max-width:1680px;padding:22px 26px 35px}.panel{padding:18px 19px;margin-bottom:15px;border:1px solid var(--line);border-radius:11px;box-shadow:0 2px 9px rgba(24,52,38,.025)}
+.section-title{margin-bottom:15px;font-size:13px;color:#28382f}.section-title:before{width:4px;height:15px;background:#28654a;border-radius:4px}
+.datebar{gap:9px;margin-bottom:14px}.datebar input{width:155px}.check{gap:6px;color:#58665e;font-size:10px}.check input{accent-color:#28654a}
+.filters{grid-template-columns:repeat(5,minmax(145px,1fr));gap:12px 13px}.field label{font-size:9px;color:#6e7973;font-weight:600;margin-bottom:6px}
+input,select{height:35px;border:1px solid #d8dfdb;border-radius:6px;padding:0 10px;color:#38463e;background:#fff;font-size:10px;outline:none;transition:.15s}input:focus,select:focus{border-color:#6c9c82;box-shadow:0 0 0 3px rgba(43,111,76,.08)}
+.actions{gap:8px;margin-top:16px}.btn{min-height:34px;padding:7px 14px;border:1px solid #d8dfdb;border-radius:6px;color:#425047;background:#fff;font-size:10px;font-weight:600;transition:.15s}.btn:hover{border-color:#8aab99;background:#f7faf8}.btn.primary{background:#173f2f;border-color:#173f2f;color:#fff}.right{font-size:9px;color:#87918c}
+.tabs{gap:4px;border-bottom:1px solid var(--line);padding-bottom:0}.tab{padding:10px 14px;border:0;border-bottom:2px solid transparent;border-radius:0;color:#68746d;background:transparent;font-size:10px}.tab:hover{color:#285e45;background:#f5f8f6}.tab.active{color:#184b34;background:transparent;border-color:#1e6042;font-weight:700}
+.hint{margin-top:12px;padding:9px 11px;border-radius:6px;background:#f3f7f4;color:#65726b;font-size:9px;line-height:1.65}.pill{padding:3px 8px;border-radius:10px;color:#3e6b55;background:#eaf3ed;font-size:8px}
+.kpis{grid-template-columns:repeat(6,minmax(145px,1fr));gap:12px;margin:15px 0}.kpi{min-height:104px;padding:15px 15px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(145deg,#fff,#fbfcfb);box-shadow:0 3px 11px rgba(22,49,35,.03)}.kpi .name{color:#6e7973;font-size:9px;font-weight:600}.kpi .value{margin-top:9px;font-size:22px;line-height:1.2;letter-spacing:-.5px}.kpi .note{margin-top:8px;color:#84908a;font-size:9px}
+.table-head{margin-bottom:12px}.table-head strong{font-size:13px}.table-head label{font-size:9px!important}.table-head select{height:32px!important;font-size:9px!important}.table-wrap{border:1px solid var(--line);border-radius:8px}table{min-width:1180px}th,td{height:42px;padding:10px 12px;border-bottom:1px solid #edf1ee;font-size:9px}th{height:38px;color:#66736c;background:#f6f8f7;font-weight:700}th:first-child{background:#f6f8f7}td:first-child{background:#fff}tr:hover td, tr:hover td:first-child{background:#f5faf7}.link{color:#216345;font-weight:600}.positive{color:#267c52}.negative{color:#c35b45}
+.footer{padding-top:12px;font-size:9px}.drill{background:#f3f8f5}.drillbox{color:#586960;line-height:1.85}
+.panel:last-child .hint{padding:12px 14px;background:#f8faf9;border:1px solid #e5eae7;line-height:1.9!important}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#f1f3f2}::-webkit-scrollbar-thumb{background:#c8d1cc;border-radius:8px}
+@media(max-width:1200px){.filters{grid-template-columns:repeat(4,minmax(135px,1fr))}.kpis{grid-template-columns:repeat(3,minmax(150px,1fr))}}
+@media(max-width:760px){header{height:62px;padding:0 16px}main{padding:14px}.filters{grid-template-columns:repeat(2,minmax(120px,1fr))}.kpis{grid-template-columns:repeat(2,minmax(120px,1fr))}}
+</style>
+
+<style id="make-theme-refinements">
+.datebar{column-gap:8px}
+.grain-group{display:grid;grid-template-columns:repeat(2,max-content);align-items:center;column-gap:8px;margin-left:2px}
+.grain-group .check{display:grid;grid-template-columns:13px max-content;align-items:center;column-gap:3px;margin:0;padding:0;white-space:nowrap;line-height:13px}
+.grain-group .check input{display:block;width:13px!important;height:13px!important;min-width:13px;margin:0!important;padding:0;flex:none}
+.field-control-row{display:flex;align-items:center;gap:7px}.field-control-row>select,.field-control-row>input{min-width:0;flex:1}
+.column-toggle-wrap{width:28px;height:35px;display:inline-grid!important;flex:0 0 28px;place-items:center;margin:0!important;padding:0;border:1px solid #d8dfdb;border-radius:6px;background:#f8faf9;cursor:pointer}
+.column-toggle-wrap input{width:12px!important;height:12px!important;margin:0;accent-color:#28654a}.column-toggle-wrap:has(input:checked){border-color:#7fa78f;background:#edf6f1;color:#1f6545!important}
+.extra-column{color:#42534a;background:#fbfcfb}
+.metric-help{display:inline-grid;place-items:center;width:14px;height:14px;margin-right:4px;border:1px solid #aab7b0;border-radius:50%;color:#54665c;font-size:8px;font-weight:700;cursor:help;vertical-align:1px}
+.kpi .name{display:flex;align-items:center}.kpi .metric-help{margin-right:5px}
+</style>
+
+<style id="overview-drill-theme">
+.summary-row td:first-child .link{font-weight:700}.customer-drill-title{padding:2px 0 9px;color:#245d43;font-size:10px;font-weight:700}.customer-drill-wrap{overflow:auto;border:1px solid #dfe7e2;border-radius:7px;background:#fff}.customer-drill-table{min-width:850px}.customer-drill-table th,.customer-drill-table td{height:36px;padding:8px 10px;font-size:9px}.customer-drill-table th:first-child,.customer-drill-table td:first-child{position:static;background:#f6f9f7;text-align:left}.customer-drill-table td:first-child{background:#fff;color:#34463c}.drill>td{padding:12px 14px!important;background:#f4f8f5!important}
+</style>
+
+<style id="date-column-theme">
+.date-column{color:#5f6e66;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+</style>
+
+<style id="aligned-customer-drill-theme">
+.customer-detail-row>td{height:40px!important;padding:9px 12px!important;background:#f7faf8!important;text-align:right!important;border-bottom:1px solid #e5ece8}.customer-detail-row>td:first-child{text-align:left!important;background:#f7faf8!important;font-weight:500}.customer-indent{padding-left:14px;color:#315f49}.customer-detail-label{color:#7b8981;font-size:8px}.customer-detail-row:hover>td{background:#eef6f1!important}
+</style>
+</head>
+<body>
+<header><div><h1>财务经营分析报表 <span class="sub">Finance & Business Performance · V1.0</span></h1></div><div><button class="btn" onclick="exportCSV()">导出明细</button></div></header>
+<main>
+<section class="panel">
+  <div class="section-title">查询条件</div>
+  <div class="datebar"><input type="date" id="start" value="2026-11-01"><span>至</span><input type="date" id="end" value="2026-11-10">
+    <div class="grain-group"><label class="check"><input type="radio" name="grain" checked>日</label><label class="check"><input type="radio" name="grain">月</label></div>
+    <span class="pill">经营类默认按业务所属月份</span>
+  </div>
+  <div class="filters">
+    <div class="field"><label>客户 / 广告主（预算方）</label><select><option>全部客户</option><option>客户 A</option><option>客户 B</option></select></div>
+    <div class="field"><label>Offer 类型</label><select><option>全部 Offer 类型</option><option>CTV</option><option>CTA</option><option>VTA</option></select></div>
+    <div class="field"><label>APP</label><select><option>全部 APP</option><option>APP Alpha</option><option>APP Beta</option></select></div>
+    <div class="field"><label>渠道 / Affiliate</label><select><option>全部渠道</option><option>渠道 X</option><option>渠道 Y</option></select></div>
+    <div class="field"><label>Advertiser Type</label><select><option>全部</option><option>Direct</option><option>Agency</option></select></div>
+    <div class="field"><label>行业类型</label><select><option>全部行业</option><option>游戏</option><option>电商</option><option>工具</option><option>金融</option><option>其他</option></select></div>
+    <div class="field"><label>国家 / 地区</label><select><option>全部</option><option>US</option><option>GB</option><option>其他</option></select></div>
+    <div class="field"><label>业务组</label><select><option>全部业务组</option><option>A 组</option><option>B 组</option></select></div>
+    <div class="field"><label>AM</label><select><option>全部 AM</option><option>AM-A</option><option>AM-B</option><option>AM-C</option></select></div>
+    <div class="field"><label>币种</label><select><option>统一展示币种（示例：USD）</option><option>原币种</option></select></div>
+    <div class="field"><label>帐期</label><input type="month" id="accountingPeriod" value="2026-11" min="2026-01" max="2026-12"></div>
+    <div class="field"><label>银行</label><select><option>全部银行</option><option>HSBC Hong Kong</option><option>DBS Bank</option><option>招商银行上海分行</option><option>中国银行香港分行</option></select></div>
+    <div class="field"><label>主体</label><input list="entities" placeholder="搜索主体"><datalist id="entities"><option value="Nova Tech HK Limited"><option value="星海互动科技有限公司"><option value="Nova Media Pte. Ltd."></datalist></div>
+  </div>
+  <div class="actions"><button class="btn primary" onclick="applyFilters()">查询</button><button class="btn" onclick="resetFilters()">重置</button><span class="right">数据截止：2026/11/10 15:00（演示数据）</span></div>
+</section>
+<section class="panel">
+  <div class="section-title">指标视图</div>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-view="overview">经营总览</button>
+    <button class="tab" data-view="revenue">收入</button><button class="tab" data-view="cost">成本</button>
+    
+    
+    <button class="tab" data-view="operation">运营指标</button>
+  </div>
+  <div class="hint" id="viewHint">财务经营口径：收入取应收审核通过金额；成本取财务确认成本；回款和付款按实际到账 / 实际支付统计。</div>
+</section>
+<div class="kpis" id="kpis"></div>
+<section class="panel">
+  <div class="table-head"><div><strong id="tableTitle">经营汇总明细</strong><span class="pill">可点击行查看下钻</span></div>
+    <div style="display:flex;gap:7px;align-items:center"><label style="color:#788596">分析维度</label><select id="dimension" style="width:150px" onchange="render()"><option value="group">业务组</option><option value="month">月份</option><option value="customer">客户</option><option value="channel">渠道</option><option value="app">APP</option><option value="am">AM</option><option value="industry">行业</option><option value="mode">投放模式</option><option value="amtype">AM + Offer类型</option></select><button class="btn" onclick="sortRows()">排序：毛利 ↓</button></div>
+  </div>
+  <div class="table-wrap"><table id="dataTable"></table></div>
+  <div class="footer"><span>说明：演示数据仅用于页面结构评审；服务器成本只在公司、业务组、AM层级分摊。</span><span>共 6 条 · 第 1 / 1 页</span></div>
+</section>
+<section class="panel">
+ <div class="section-title">口径与核对规则</div>
+ <div class="hint" style="line-height:2">
+  ① 收入 = 应收单审核通过金额；发票用于核对，不重复计收入。② 成本 = 财务确认成本金额；付款状态只进入资金视图。③ 未回款 = 应收余额；逾期未回款是未回款的子集，不重复加总。④ 未付款 = 应付余额；逾期应付是未付款的子集。⑤ 资金净流入 = 实际回款 − 实际付款。⑥ 服务器成本按“公司 → 业务组 → AM”两级点击量分摊，不向客户、渠道、APP再次分摊。⑦ 未归属收入 / 成本单独列示，不强制分摊。⑧ 多币种先保留原币金额、汇率、折算金额及汇率日期。
+ </div>
+</section>
+</main>
+<script>
+const base=[
+ {group:"A组",month:"2026-11",customer:"客户 A",channel:"渠道 X",app:"APP Alpha",am:"AM-A",industry:"电商",mode:"外部投放",type:"CPA",click:600000,imp:4200000,conv:24000,inst:19000,originalRev:184500,rev:180000,cost:118000,other:12000,server:6000,ar:180000,paid:120000,ap:130000,apPaid:90000,overdue:30000,overdueDays:12},
+ {group:"A组",month:"2026-11",customer:"客户 B",channel:"渠道 Y",app:"APP Beta",am:"AM-B",industry:"金融",mode:"内部交付",type:"CPI",click:280000,imp:1900000,conv:12000,inst:11000,originalRev:109800,rev:112000,cost:86000,other:7000,server:2800,ar:112000,paid:80000,ap:91000,apPaid:70000,overdue:0,overdueDays:0},
+ {group:"B组",month:"2026-11",customer:"客户 C",channel:"渠道 X",app:"APP Alpha",am:"AM-C",industry:"游戏",mode:"外部投放",type:"CPA",click:400000,imp:2700000,conv:18000,inst:15000,originalRev:148200,rev:145000,cost:98000,other:9000,server:4000,ar:145000,paid:145000,ap:107000,apPaid:107000,overdue:0,overdueDays:0},
+ {group:"B组",month:"2026-10",customer:"客户 A",channel:"渠道 Z",app:"APP Gamma",am:"AM-D",industry:"工具",mode:"外部投放",type:"CPI",click:220000,imp:1600000,conv:9000,inst:8200,originalRev:78100,rev:76000,cost:69000,other:5000,server:2200,ar:76000,paid:50000,ap:74000,apPaid:54000,overdue:26000,overdueDays:21},
+ {group:"A组",month:"2026-10",customer:"客户 D",channel:"渠道 Y",app:"APP Beta",am:"AM-A",industry:"电商",mode:"内部交付",type:"CPA",click:180000,imp:1300000,conv:7000,inst:6100,originalRev:67200,rev:68000,cost:51000,other:6000,server:1800,ar:68000,paid:68000,ap:57000,apPaid:57000,overdue:0,overdueDays:0},
+ {group:"未归属",month:"2026-11",customer:"未归属客户",channel:"未归属渠道",app:"APP Delta",am:"未归属",industry:"其他",mode:"待确认",type:"其他",click:0,imp:0,conv:0,inst:0,originalRev:12000,rev:12000,cost:9000,other:3000,server:0,ar:12000,paid:0,ap:9000,apPaid:0,overdue:12000,overdueDays:5}
+];
+let current="overview",descending=true;
+const fmt=n=>new Intl.NumberFormat("en-US",{maximumFractionDigits:0}).format(n);
+const money=n=>"$"+new Intl.NumberFormat("en-US",{maximumFractionDigits:0}).format(n);
+const sum=k=>base.reduce((a,r)=>a+(r[k]||0),0);
+const gross=r=>r.rev-r.cost-r.other-r.server;
+const dims={group:"业务组",month:"月份",customer:"客户",channel:"渠道",app:"APP",am:"AM",industry:"行业",mode:"投放模式",amtype:"AM + Offer类型"};
+const metrics={
+ overview:{title:"经营总览报表",hint:"默认按业务组汇总；点击业务组可下钻查看该组下每个客户 / 广告主的独立数据。",k:[["营收",sum("rev")],["成本",sum("cost")+sum("other")+sum("server")],["毛利",sum("rev")-sum("cost")-sum("other")-sum("server")],["毛利ROI",(sum("rev")-sum("cost")-sum("other")-sum("server"))/(sum("cost")+sum("other")+sum("server"))*100,"%"],["已收",sum("paid")],["已付",sum("apPaid")],["坏账",1200],["逾期",sum("overdue")],['<span class="metric-help" title="已收和营收 Gap">?</span>Gap(已收)',sum("rev")-sum("paid")],['<span class="metric-help" title="已付和成本 Gap">?</span>Gap（已付）',sum("cost")+sum("other")+sum("server")-sum("apPaid")]],cols:["rev","total","profit","grossROI","paid","apPaid","badDebt","overdue","collectionGap","paymentGap"]},
+ revenue:{title:"收入报表",hint:"按业务组与日期汇总营收、已收、坏账、逾期、待收、收款 Gap 和差额。",k:[["营收",sum("rev")],["已收",sum("paid")],["坏账",1200],["逾期",sum("overdue")],["待收",sum("ar")-sum("paid")],["Gap(已收)",sum("rev")-sum("paid")],["差额",640]],cols:["rev","paid","badDebt","overdue","unpaid","collectionGap","difference"]},
+ cost:{title:"成本报表",hint:"按业务组与日期汇总成本、已付、坏账、逾期、待付、付款 Gap 和差额。",k:[["成本",sum("cost")+sum("other")+sum("server")],["已付",sum("apPaid")],["坏账",0],["逾期",56000],["待付",sum("ap")-sum("apPaid")],["Gap(已付)",sum("cost")+sum("other")+sum("server")-sum("apPaid")],["差额",640]],cols:["total","apPaid","apBadDebt","overdueAP","unpaidAP","paymentGap","difference"]},
+ profit:{title:"盈利分析",hint:"毛利 = 确认收入 − 渠道采购成本 − 其他成本 − 服务器成本；服务器成本仅展示在公司、业务组、AM层级。",k:[["确认收入",sum("rev")],["总成本",sum("cost")+sum("other")+sum("server")],["毛利",sum("rev")-sum("cost")-sum("other")-sum("server")],["毛利率",(sum("rev")-sum("cost")-sum("other")-sum("server"))/sum("rev")*100,"%"],["负毛利对象",1],["未归属成本",9000]],cols:["rev","cost","other","server","total","profit","margin"]},
+ ar:{title:"应收账款",hint:"应收总额按审核通过应收单；未回款为应收余额；逾期金额是未回款子集。",k:[["应收总额",sum("ar")],["已回款",sum("paid")],["未回款",sum("ar")-sum("paid")],["逾期未回款",sum("overdue")],["逾期账单数",2],["平均逾期天数",16,"天"]],cols:["ar","paid","unpaid","overdue","overdueDays"]},
+ ap:{title:"应付账款",hint:"应付按已确认应付单统计；已付款按实际支付；逾期应付仅统计到期且仍有未付余额的部分。",k:[["应付总额",sum("ap")],["已付款",sum("apPaid")],["未付款",sum("ap")-sum("apPaid")],["逾期应付",56000],["待付款账单",7],["逾期账单数",2]],cols:["ap","apPaid","unpaidAP","overdueAP"]},
+ cash:{title:"资金收付",hint:"按实际到账日和实际付款日统计现金流；资金净流入 = 实际回款 − 实际付款。",k:[["实际回款",sum("paid")],["实际付款",sum("apPaid")],["资金净流入",sum("paid")-sum("apPaid")],["应收余额",sum("ar")-sum("paid")],["应付余额",sum("ap")-sum("apPaid")],["账面待核销",12000]],cols:["paid","apPaid","net","unpaid","unpaidAP"]},
+ server:{title:"服务器成本分摊",hint:"按成本所属月份匹配点击量，先分摊到业务组，再按组内AM点击量分摊；不向客户、渠道、APP维度重复分摊。",k:[["公司服务器成本",sum("server")],["已分摊金额",sum("server")],["未分摊金额",0],["公司点击量",sum("click")],["分摊异常",0],["分摊版本",1]],cols:["click","server","serverShare","serverRate"]},
+ operation:{title:"运营指标",hint:"按业务组与日期汇总成功点击、预估收入及结账收入的 Earning、Gap、ROI 与亿级点击营收。",k:[["总成功点击",sum("click")],["Payout",sum("cost")],["Original Revenue",sum("originalRev")],["Estimated Revenue",sum("rev")],["Earning（预估）",sum("rev")-sum("cost")],["Gap（预估）",sum("originalRev")-sum("rev")],["ROI（预估）",(sum("rev")-sum("cost"))/sum("cost")*100,"%"],["亿级点击营收（预估）",sum("click")?sum("rev")/sum("click")*100000000:0],["结账金额",sum("paid")],["Gap(结账)",sum("rev")-sum("paid")],["Earning(结账)",sum("paid")-sum("cost")],["ROI(结账)",(sum("paid")-sum("cost"))/sum("cost")*100,"%"],["亿级点击营收（结账）",sum("click")?sum("paid")/sum("click")*100000000:0]],cols:["click","payout","originalRevenue","revenueEstimate","estimatedEarning","revenueGap","estimatedROI","estimatedRevenuePer100m","settlementAmount","settlementGap","settledEarning","settledROI","settledRevenuePer100m"]}
+};
+ function valFor(r,key){let p=gross(r),tot=r.cost+r.other+r.server,estimatedEarning=r.rev-r.cost,settledEarning=r.paid-r.cost;let m={rev:r.rev,originalRevenue:r.originalRev,revenueEstimate:r.rev,revenueGap:r.originalRev-r.rev,estimatedEarning,estimatedROI:r.cost?estimatedEarning/r.cost*100:0,estimatedRevenuePer100m:r.click?r.rev/r.click*100000000:0,settlementAmount:r.paid,settlementGap:r.rev-r.paid,settledEarning,settledROI:r.cost?settledEarning/r.cost*100:0,settledRevenuePer100m:r.click?r.paid/r.click*100000000:0,collectionGap:r.rev-r.paid,paymentGap:tot-r.apPaid,badDebt:r.customer.includes("未归属")?1200:0,apBadDebt:0,difference:r.customer==="客户 A"?320:0,cost:r.cost,payout:r.cost,event:r.conv,earning:p,other:r.other,otherTotal:r.other+r.server,server:r.server,total:tot,profit:p,grossROI:tot?p/tot*100:0,margin:r.rev?p/r.rev*100:0,ar:r.ar,paid:r.paid,unpaid:r.ar-r.paid,overdue:r.overdue,overdueDays:r.overdueDays,ap:r.ap,apPaid:r.apPaid,unpaidAP:r.ap-r.apPaid,overdueAP:r.ap>r.apPaid?Math.min(r.overdue, r.ap-r.apPaid):0,net:r.paid-r.apPaid,serverShare:r.server,serverRate:r.click?100:0,click:r.click,imp:r.imp,conv:r.conv,inst:r.inst,cr:r.click?r.conv/r.click*100:0};return m[key]??0}
+ function aggregateValue(records,key){
+  if(key==="grossROI"){let profit=records.reduce((a,r)=>a+valFor(r,"profit"),0),cost=records.reduce((a,r)=>a+valFor(r,"total"),0);return cost?profit/cost*100:0}
+  if(key==="estimatedROI"||key==="settledROI"){let earningKey=key==="estimatedROI"?"estimatedEarning":"settledEarning",earning=records.reduce((a,r)=>a+valFor(r,earningKey),0),payout=records.reduce((a,r)=>a+valFor(r,"payout"),0);return payout?earning/payout*100:0}
+  if(key==="estimatedRevenuePer100m"||key==="settledRevenuePer100m"){let revenueKey=key==="estimatedRevenuePer100m"?"revenueEstimate":"settlementAmount",revenue=records.reduce((a,r)=>a+valFor(r,revenueKey),0),clicks=records.reduce((a,r)=>a+valFor(r,"click"),0);return clicks?revenue/clicks*100000000:0}
+  return records.reduce((a,r)=>a+valFor(r,key),0)
+ }
+const extraDimensionMap={
+ "客户 / 广告主（预算方）":["customer","客户"],"Offer 类型":["type","Offer 类型"],"APP":["app","APP"],"渠道 / Affiliate":["channel","渠道"],
+ "Advertiser Type":["mode","Advertiser Type"],"行业类型":["industry","行业类型"],"国家 / 地区":["country","国家 / 地区"],"业务组":["group","业务组"],
+ "AM":["am","AM"],"币种":["currency","币种"],"帐期":["month","帐期"],"银行":["bank","银行"],"主体":["entity","主体"]
+};
+ function extraValue(r,key){return ({country:"US",department:r.group==="A组"?"运营一部":"运营二部",currency:"USD",bank:r.group==="A组"?"HSBC Hong Kong":"招商银行上海分行",settlementId:"ST-"+r.month.replace("-","")+"-"+(r.customer.charCodeAt(0)%900+100),settlementType:"应收",closingStatus:r.paid>=r.ar?"已结账":"未结账",invoiceStatus:r.customer.includes("未归属")?"未开票":"已开票",invoiceId:r.customer.includes("未归属")?"—":"INV-"+r.month.replace("-","")+"-00"+(r.customer.charCodeAt(0)%9+1),entity:r.group==="A组"?"Nova Tech HK Limited":"星海互动科技有限公司"})[key]??r[key]??"—"}
+document.querySelectorAll(".filters .field").forEach(field=>{
+ const title=field.querySelector("label")?.textContent.trim(), config=extraDimensionMap[title]; if(!config)return;
+ const control=field.querySelector("select,input"); if(!control)return;
+ const row=document.createElement("div");row.className="field-control-row";control.parentNode.insertBefore(row,control);row.appendChild(control);
+ const toggle=document.createElement("label");toggle.className="column-toggle-wrap";toggle.title="勾选后在下方报表增加此字段";
+ toggle.innerHTML=`<input type="checkbox" class="column-toggle" data-key="${config[0]}" data-label="${config[1]}" aria-label="在报表中增加${config[1]}字段">`;row.appendChild(toggle);
+ toggle.querySelector("input").addEventListener("change",render);
+});
+function render(){
+ let m=metrics[current],dim=document.getElementById("dimension").value;
+ let checkedDims=[...document.querySelectorAll(".column-toggle:checked")].map(x=>({key:x.dataset.key,label:x.dataset.label}));
+ let primary={key:dim,label:dims[dim]},selectedDims=checkedDims;
+ let dateFirst=checkedDims.length>0;
+ if(checkedDims.length){primary=checkedDims[0];selectedDims=checkedDims.slice(1);dim=primary.key}
+ else if(current==="overview"){primary={key:"group",label:"业务组"};selectedDims=[];dim="group";document.getElementById("dimension").value="group"}
+ let defaultGroupDrill=current==="overview"&&primary.key==="group";
+ document.getElementById("viewHint").textContent=defaultGroupDrill?m.hint:`当前以“${primary.label}”为主维度汇总；勾选其他字段可继续增加组合分组。`;
+ document.getElementById("tableTitle").textContent=m.title;
+ let kpiBox=document.getElementById("kpis");
+ if(current==="overview"){kpiBox.style.display="grid";kpiBox.innerHTML=m.k.map(x=>`<div class="kpi"><div class="name">${x[0]}</div><div class="value">${x[2]==="%"?x[1].toFixed(2)+"%":typeof x[1]==="number"&&x[0].includes("点击")?fmt(x[1]):money(x[1])}</div><div class="note">按当前筛选条件汇总 · 演示数据</div></div>`).join("")}
+ else{kpiBox.innerHTML="";kpiBox.style.display="none"}
+ const primaryValue=r=>primary.key==="amtype"?r.am+" / "+r.type:extraValue(r,primary.key);
+ const recordDate=records=>{let month=[...records].map(r=>r.month).sort().at(-1)||"2026-11";return /^\d{4}-\d{2}$/.test(month)?month+"-01":month};
+ let groups={};base.forEach(r=>{
+  let name=primaryValue(r),extraValues=selectedDims.map(d=>extraValue(r,d.key)),key=JSON.stringify([name,...extraValues]);
+  (groups[key]??={name,extraValues,records:[]}).records.push(r)
+ });
+ let rows=Object.values(groups).map(g=>{let o={name:g.name,_rows:g.records,date:recordDate(g.records)};selectedDims.forEach((d,i)=>o[d.key]=g.extraValues[i]);m.cols.forEach(c=>o[c]=aggregateValue(g.records,c));return o});
+ rows.sort((a,b)=>(b.profit??b.rev??b.server??0)-(a.profit??a.rev??a.server??0));
+ let metricHeaders=m.cols.map(c=>({rev:"营收",originalRevenue:"Original Revenue",revenueEstimate:"Estimated Revenue",estimatedEarning:"Earning（预估）",revenueGap:'<span class="metric-help" title="Original Revenue 和 Estimated Revenue Gap">?</span>Gap（预估）',estimatedROI:"ROI（预估）",estimatedRevenuePer100m:"亿级点击营收（预估）",settlementAmount:"结账金额",settlementGap:'<span class="metric-help" title="Estimated Revenue 和结账金额 Gap">?</span>Gap(结账)',settledEarning:"Earning(结账)",settledROI:"ROI(结账)",settledRevenuePer100m:"亿级点击营收（结账）",collectionGap:'<span class="metric-help" title="已收和营收 Gap">?</span>Gap(已收)',paymentGap:'<span class="metric-help" title="已付和成本 Gap">?</span>'+(current==="overview"?"Gap（已付）":"Gap(已付)"),badDebt:"坏账",apBadDebt:"坏账",difference:"差额",cost:"渠道成本",payout:"Payout",event:"总事件",earning:"Earning（预估）",other:"其他成本",otherTotal:"其他成本",server:"服务器成本",total:"成本",profit:"毛利",grossROI:"毛利ROI",margin:"毛利率",ar:"应收",paid:"已收",unpaid:"待收",overdue:"逾期",overdueDays:"平均逾期天数",ap:"应付",apPaid:"已付",unpaidAP:"待付",overdueAP:"逾期",net:"资金净流入",click:current==="operation"?"总成功点击":"点击量",imp:"展示量",conv:"转化量",inst:current==="operation"?"总安装":"安装量",cr:"CR",serverShare:"分摊金额",serverRate:"分摊覆盖率"}[c]||c));
+ let dimensionHeaders=[primary.label,...selectedDims.map(d=>d.label)];
+ let headers=[...(dateFirst?["Date",...dimensionHeaders]:[primary.label,"Date",...selectedDims.map(d=>d.label)]),...metricHeaders];
+ let table="<thead><tr>"+headers.map(h=>`<th>${h}</th>`).join("")+"</tr></thead><tbody>";
+ const formatMetric=(c,n)=>c==="margin"||c==="grossROI"||c==="estimatedROI"||c==="settledROI"||c==="cr"||c==="serverRate"?n.toFixed(2)+"%":c==="click"||c==="imp"||c==="conv"||c==="inst"||c==="overdueDays"?fmt(n):money(n);
+ rows.forEach((r,i)=>{
+  let actionText=defaultGroupDrill?"展开客户":"查看下钻";
+   let primaryCell=`<td><span class='link'>› ${r.name}</span></td>`,selectedCells=selectedDims.map(d=>`<td class="extra-column">${r[d.key]||"—"}</td>`).join("");
+   let leadingCells=dateFirst?`<td class="date-column">${r.date}</td>`+primaryCell+selectedCells:primaryCell+`<td class="date-column">${r.date}</td>`+selectedCells;
+   table+="<tr class='summary-row' onclick='toggleDrill("+i+")'>"+leadingCells+m.cols.map(c=>{let n=r[c]||0;return `<td class="${c==='profit'&&n<0?'negative':''}">${formatMetric(c,n)}</td>`}).join("")+"</tr>";
+  let drillContent;
+  if(defaultGroupDrill){
+    let customers={};r._rows.forEach(x=>(customers[x.customer]??=[]).push(x));
+    table+=Object.entries(customers).map(([customer,records])=>{let values={};m.cols.forEach(c=>values[c]=aggregateValue(records,c));return `<tr class="drill customer-detail-row drill-group-${i}"><td><span class="customer-indent">└ ${customer}</span></td><td class="date-column">${recordDate(records)}</td>${m.cols.map(c=>`<td class="${c==='profit'&&values[c]<0?'negative':''}">${formatMetric(c,values[c])}</td>`).join("")}</tr>`}).join("");
+  }else{
+   drillContent=`<div class="drillbox">下钻路径：${[r.name,...selectedDims.map(d=>r[d.key])].filter(Boolean).join(" → ")} → ${r.date} → 业务单据。可追溯应收单、渠道账单、其他成本单及付款记录。</div>`;
+   table+=`<tr class="drill drill-group-${i}"><td colspan="${m.cols.length+selectedDims.length+2}">${drillContent}</td></tr>`
+  }
+ });
+ table+="</tbody>";document.getElementById("dataTable").innerHTML=table;
+}
+function toggleDrill(i){document.querySelectorAll(".drill-group-"+i).forEach(row=>row.classList.toggle("show"))}
+function sortRows(){descending=!descending;render()}
+function applyFilters(){alert("已按当前条件刷新演示结果。正式版将根据筛选条件重新聚合真实业务与财务数据。")}
+function resetFilters(){document.querySelectorAll("select").forEach(s=>s.selectedIndex=0);document.querySelectorAll("input[type=text]").forEach(i=>i.value="");document.querySelectorAll("input[type=month]").forEach(i=>i.value="2026-11");document.querySelectorAll(".column-toggle").forEach(i=>i.checked=false);render()}
+function exportCSV(){let t=document.getElementById("dataTable"),lines=[...t.querySelectorAll("tr:not(.drill)")].map(tr=>[...tr.querySelectorAll("th,td")].map(td=>'"'+td.innerText.replaceAll('"','""')+'"').join(","));let blob=new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="财务经营分析报表.csv";a.click();URL.revokeObjectURL(a.href)}
+document.getElementById("tabs").addEventListener("click",e=>{let b=e.target.closest("button[data-view]");if(!b)return;document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");current=b.dataset.view;render()});
+render();
+</script>
+</body></html>
